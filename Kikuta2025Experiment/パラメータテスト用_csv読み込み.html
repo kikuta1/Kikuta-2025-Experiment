@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSV Graph Grouped Edge Animation</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            height: 100vh;
+            margin: 0;
+            background-color: #222;
+            color: white;
+        }
+
+        canvas {
+            background-color: white;
+            margin-top: 10px;
+        }
+
+        .controls {
+            margin: 10px;
+            font-size: 14px;
+        }
+
+        .slider-container {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <input type="file" id="csvInput" accept=".csv" />
+
+    <div class="controls">
+        <div>
+            <label>
+                グループ化方法:
+                <select id="groupMode">
+                    <option value="maxfill">Greedy</option>
+                    <option value="incident">Egocentric</option>
+                </select>
+            </label>
+        </div>
+        <div class="slider-container">
+            <label for="speedSlider">アニメーション速度:</label>
+            <input type="range" id="speedSlider" min="0.01" max="0.1" step="0.01" value="0.04">
+            <span id="speedValue">0.04</span>
+        </div>
+        <div class="slider-container">
+            <label for="alphaSlider">不透明度　　　　　　:</label>
+            <input type="range" id="alphaSlider" min="0.1" max="1" step="0.1" value="0.2">
+            <span id="alphaValue">0.2</span>
+        </div>
+        <div class="slider-container">
+            <label for="highlightInput">ハイライトノード:</label>
+            <input type="text" id="highlightInput" placeholder="例: 0,1,5" style="width: 100px;">
+        </div>
+    </div>
+
+    <canvas id="canvas" width="600" height="600"></canvas>
+
+    <script>
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+
+        let edgePoints = [];
+        let fixedEdges = [];
+        let edgeGroups = [];
+        let highlightNodes = [];
+
+        // --- グループ化: Greedy ---
+        function isIntersect(points, a, b, c, d) {
+            if (a === c || a === d || b === c || b === d) return false;
+            const p1 = points[a], p2 = points[b];
+            const p3 = points[c], p4 = points[d];
+            function ccw(x, y, z) {
+                return (z.y - x.y) * (y.x - x.x) > (y.y - x.y) * (z.x - x.x);
+            }
+            return (ccw(p1, p3, p4) !== ccw(p2, p3, p4)) &&
+                (ccw(p1, p2, p3) !== ccw(p1, p2, p4));
+        }
+        function buildMaxFilledGroups(edges, points) {
+            const groups = [];
+            for (const [a, b] of edges) {
+                let added = false;
+                for (let gIndex = 0; gIndex < groups.length; gIndex++) {
+                    const g = groups[gIndex];
+                    const conflict = g.some(([c, d]) => isIntersect(points, a, b, c, d));
+                    if (!conflict) {
+                        g.push([a, b]);
+                        added = true;
+                        break;
+                    }
+                }
+                if (!added) {
+                    groups.push([[a, b]]);
+                }
+            }
+            for (let loop = 0; loop < groups.length; loop++) {
+                for (const [a, b] of edges) {
+                    for (let gIndex = 0; gIndex < groups.length; gIndex++) {
+                        const g = groups[gIndex];
+                        if (g.some(([c, d]) => c === a && d === b)) continue;
+                        const conflict = g.some(([c, d]) => isIntersect(points, a, b, c, d));
+                        if (!conflict) {
+                            g.push([a, b]);
+                            break;
+                        }
+                    }
+                }
+            }
+            groups.sort((g1, g2) => g2.length - g1.length);
+            return groups;
+        }
+
+        // --- グループ化: Egocentric ---
+        function buildIncidentGroups(edges) {
+            const groups = {};
+            edges.forEach(([a, b]) => {
+                if (!groups[a]) groups[a] = [];
+                if (!groups[b]) groups[b] = [];
+                groups[a].push([a, b]);
+                groups[b].push([a, b]);
+            });
+            return Object.values(groups);
+        }
+
+        // --- 切替 ---
+        function buildGroups(mode) {
+            return (mode === "incident")
+                ? buildIncidentGroups(fixedEdges)
+                : buildMaxFilledGroups(fixedEdges, edgePoints);
+        }
+
+        let groupMode = "maxfill";
+        let current = 0, next = 1;
+        let alphaCur = 1, alphaNext = 0;
+        let isFirst = true;
+
+        let speed = 0.04;
+        let baseEdgeAlpha = 0.2;
+
+        function drawBaseEdges() {
+            ctx.lineWidth = 2;
+            fixedEdges.forEach(([i, j]) => {
+                const p1 = edgePoints[i], p2 = edgePoints[j];
+                ctx.strokeStyle = `rgba(0,0,0,${baseEdgeAlpha})`;
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.stroke();
+            });
+        }
+
+        function drawNodes() {
+            edgePoints.forEach((pt, i) => {
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 10, 0, Math.PI * 2);
+                if (highlightNodes.includes(i)) {
+                    ctx.fillStyle = "red"; // ← ハイライト
+                } else {
+                    ctx.fillStyle = "black";
+                }
+                ctx.fill();
+            });
+        }
+
+        function drawGroup(group, alpha) {
+            ctx.lineWidth = 2;
+            for (const [a, b] of group) {
+                const p1 = edgePoints[a], p2 = edgePoints[b];
+                ctx.strokeStyle = `rgba(0,0,0,${alpha})`;
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.stroke();
+            }
+        }
+
+        function drawAnimatedEdges() {
+            if (isFirst) {
+                alphaCur = Math.min(1, alphaCur + speed);
+                drawGroup(edgeGroups[current], alphaCur);
+                if (alphaCur >= 1) {
+                    isFirst = false;
+                }
+            } else {
+                alphaCur = Math.max(0, alphaCur - speed);
+                alphaNext = Math.min(1, alphaNext + speed);
+                drawGroup(edgeGroups[current], alphaCur);
+                drawGroup(edgeGroups[next], alphaNext);
+                if (alphaNext >= 1) {
+                    current = next;
+                    next = (current + 1) % edgeGroups.length;
+                    alphaCur = 1;
+                    alphaNext = 0;
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawBaseEdges();
+            if (edgeGroups.length > 0) drawAnimatedEdges();
+            drawNodes();
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // --- CSV読み込み ---
+        document.getElementById("csvInput").addEventListener("change", handleFile);
+
+        function handleFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const csvText = e.target.result;
+                const lines = csvText.trim().split("\n").map(line => line.split(","));
+                edgePoints = [];
+                fixedEdges = [];
+
+                const nodeIndexMap = {};
+                let nodeCounter = 0;
+
+                for (const row of lines) {
+                    if (row[0] === "N") {
+                        const num = parseInt(row[1], 10);
+                        const x = parseFloat(row[2]) * canvas.width;
+                        const y = parseFloat(row[3]) * canvas.height;
+                        edgePoints.push({ x, y });
+                        nodeIndexMap[num] = nodeCounter++;
+                    } else if (row[0] === "E") {
+                        const a = nodeIndexMap[parseInt(row[1], 10)];
+                        const b = nodeIndexMap[parseInt(row[2], 10)];
+                        if (a !== undefined && b !== undefined) {
+                            fixedEdges.push([a, b]);
+                        }
+                    }
+                }
+
+                edgeGroups = buildGroups(groupMode);
+                current = 0;
+                next = 1 % edgeGroups.length;
+                alphaCur = 1;
+                alphaNext = 0;
+                isFirst = true;
+            };
+            reader.readAsText(file);
+        }
+
+        document.getElementById("groupMode").addEventListener("change", e => {
+            groupMode = e.target.value;
+            edgeGroups = buildGroups(groupMode);
+            current = current % edgeGroups.length;
+            next = (current + 1) % edgeGroups.length;
+        });
+
+        document.getElementById("speedSlider").addEventListener("input", e => {
+            speed = parseFloat(e.target.value);
+            const timeSec = (1 / speed) / 30;
+            document.getElementById("speedValue").textContent =
+                speed.toFixed(2) + " （" + timeSec.toFixed(2) + "秒）";
+        });
+
+        document.getElementById("alphaSlider").addEventListener("input", e => {
+            baseEdgeAlpha = parseFloat(e.target.value);
+            document.getElementById("alphaValue").textContent = baseEdgeAlpha.toFixed(1);
+        });
+
+        document.getElementById("highlightInput").addEventListener("input", e => {
+            highlightNodes = e.target.value
+                .split(",")
+                .map(s => parseInt(s.trim(), 10))
+                .filter(n => !isNaN(n));
+        });
+    </script>
+</body>
+
+</html>

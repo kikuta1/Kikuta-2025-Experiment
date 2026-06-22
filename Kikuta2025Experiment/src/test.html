@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Canvas Test</title>
+    <script type="module">
+        class Canvas {
+            constructor(ctx, size) {
+                this.ctx = ctx;
+                this.cvsWidth = size[0];
+                this.cvsHeight = size[1];
+            }
+            draw() {
+                this.ctx.fillStyle = "gray";
+                this.ctx.fillRect(0, 0, this.cvsWidth, this.cvsHeight);
+                this.ctx.strokeStyle = "black";
+                this.ctx.strokeRect(0, 0, this.cvsWidth, this.cvsHeight);
+            }
+        }
+
+        window.addEventListener("load", () => {
+            const cvs = document.getElementById("canvas");
+            const ctx = cvs.getContext("2d");
+            const c = new Canvas(ctx, [200, 200]);
+            c.draw();
+        });
+    </script>
+</head>
+
+<body>
+    <canvas id="canvas" width="200" height="200"></canvas>
+</body>
+
+</html>

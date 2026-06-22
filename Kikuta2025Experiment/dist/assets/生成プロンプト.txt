@@ -1,0 +1,13 @@
+rnd
+cargo run -- -Path=output -ng=9 -gm=Rnd[40,120] -mindist=4 -csize=1000 -mindeg=5 -maxdeg=7
+cargo run -- -Path=output -ng=9 -gm=Rnd[30,90] -mindist=5 -csize=700 -mindeg=5 -maxdeg=7
+
+
+ba
+cargo run -- -Path=output -ng=9 -gm=BA[40,Clique3] -mindist=4 -csize=1000 -mindeg=5 -maxdeg=7
+cargo run -- -Path=output -ng=9 -gm=BA[30,Clique3] -mindist=5 -csize=700 -mindeg=5 -maxdeg=7
+
+
+ws
+cargo run -- -Path=output -ng=9 -gm=WS[40,6,0.1] -mindist=4 -csize=1000 -mindeg=5 -maxdeg=7
+cargo run -- -Path=output -ng=9 -gm=WS[30,6,0.1] -mindist=5 -csize=700 -mindeg=5 -maxdeg=7

@@ -1,0 +1,132 @@
+body {
+    text-align: left;
+    margin-left: 100px;
+    margin-top: 50px;
+  }
+  
+h2 {
+    margin-bottom: 50px;
+}
+  
+input {
+    display: block;
+    width: 120px;
+    margin: auto;
+    position: absolute; right: 200px; bottom: 100px
+}
+  
+output {
+    text-align: center;
+    display: block;
+    padding-top: 15px;
+}
+
+btnstyle {
+    padding: 10px 20px;
+    font-size: 1em;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+  
+.center_box {
+    text-align: center;
+}
+.center_box p {
+    display: inline-block;
+    text-align: left;
+}
+
+div.answer{
+    width: 150px;
+    height: 70px;
+    margin: 5px;
+    padding: 10px 0;
+    font-size: 25px;
+    border: 1px solid black;
+    background-color: lightgray;
+    text-align: center;
+    vertical-align: middle;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center; /* 縦方向中央揃え（Safari用） */
+    align-items: center; /* 縦方向中央揃え */
+    -webkit-justify-content: center; /* 横方向中央揃え（Safari用） */
+    justify-content: center; /* 横方向中央揃え */
+    float: left
+}
+
+div.selection{
+    width: 150px;
+    height: 70px;
+    margin: 5px;
+    padding: 10px 0;
+    font-size: 25px;
+    border: 1px solid black;
+    background-color: white;
+    text-align: center;
+    vertical-align: middle;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center; /* 縦方向中央揃え（Safari用） */
+    align-items: center; /* 縦方向中央揃え */
+    -webkit-justify-content: center; /* 横方向中央揃え（Safari用） */
+    justify-content: center; /* 横方向中央揃え */
+    float: left
+}
+
+
+
+div.comment7{
+    width: 550px;
+    height: 50px;
+    margin: 5px;
+    padding: 20px 0;
+    border: 1px solid black;
+    background-color: white;
+    text-align: left;
+    vertical-align: middle;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center; /* 縦方向中央揃え（Safari用） */
+    align-items: center; /* 縦方向中央揃え */
+    -webkit-justify-content: center; /* 横方向中央揃え（Safari用） */
+    justify-content: center; /* 横方向中央揃え */
+    float: left
+}
+
+div.comment8{
+    width: 650px;
+    height: 90px;
+    margin: 5px;
+    padding: 20px 0;
+    border: 1px solid black;
+    background-color: white;
+    text-align: left;
+    vertical-align: middle;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center; /* 縦方向中央揃え（Safari用） */
+    align-items: center; /* 縦方向中央揃え */
+    -webkit-justify-content: center; /* 横方向中央揃え（Safari用） */
+    justify-content: center; /* 横方向中央揃え */
+    float: left
+}
+ 
+.items-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-items: center;
+}
+
+.gap-2 {
+    gap: 0.5rem;
+}
+
+.task-exp-img {
+    width: 60%;
+    height: 60%;
+}
