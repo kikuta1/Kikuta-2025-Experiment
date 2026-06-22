@@ -1,2 +1,4 @@
 # Kikuta-2025-Experiment
 このリポジトリは菊田の卒業研究実験用ページコードです
+Kikuta2025Experiment：メイン
+graph_data：実験で用いたグラフのデータ。コード中でこのファイルから参照はされていない。Kikuta2025Experiment内にあるグラフデータの元ファイル
