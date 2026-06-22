@@ -3,4 +3,4 @@
 
 Kikuta2025Experiment：メイン
 
-graph_data：実験で用いたグラフのデータ。コード中でこのファイルは参照はされていない。Kikuta2025Experiment内にあるグラフデータの元ファイル
+graph_data：実験で用いたグラフのデータ。コード中でこのファイルは使っていません。Kikuta2025Experiment内にあるグラフデータの元ファイルとして参考用にのせています。
